@@ -18,7 +18,7 @@ import EmployeeContributionBreakdown from "../../components/employee/EmployeeCon
 import { isEngineer, supportsEngineer, engineerUnsupportedMessage } from "../../utils/employeeContributions";
 import { ExternalLinkIcon } from "@chakra-ui/icons";
 import { inlineLinkStyles } from "../../styles/inlineLink";
-import { getTaxRules } from "../../rules";
+import { getTaxRules, getTaxYearEstimateNote } from "../../rules";
 import { COMPARISON_PERSPECTIVES, OFFER_PERIODS, OFFER_TYPES, getEffectiveBillableMonths, getEngineerMinimumEmployerCost } from "../../utils/offerComparison";
 import { formatRatePercentage } from "../../utils";
 import { CALCULATOR_LABELS } from "../../constants/calculators";
@@ -110,12 +110,14 @@ const ResultCard = ({ type, result, company, input }) => {
 };
 
 const Assumptions = ({ input }) => {
+  const estimateNote = getTaxYearEstimateNote(input.taxationYear);
   const monthlyInvoiceOffer = input.perspective === COMPARISON_PERSPECTIVES.PERSONAL &&
     (input.hasSecondOffer || input.offerType === OFFER_TYPES.FREELANCER) &&
     input.freelancerOfferPeriod === OFFER_PERIODS.MONTH;
   return (
     <Box borderWidth="1px" borderColor="gray.200" borderRadius="xl" bg="gray.50" p={4}>
       <Heading as="h3" fontSize="sm">Παραδοχές του σεναρίου</Heading>
+      {estimateNote && <Text fontSize="xs" color="gray.700" mt={2}>{estimateNote}</Text>}
       <Text fontSize="xs" color="gray.600" mt={2}>
         {input.taxationYear} · {input.salaryMonthCount} μισθοί · {decimal.format(getEffectiveBillableMonths(input))} χρεώσιμοι μήνες · {input.unpaidLeaveDays} ημέρες {input.leaveIsBillable ? "τιμολογούμενης" : "μη τιμολογούμενης"} άδειας · {formatMoney(input.businessExpensesAnnual)} έξοδα / έτος
       </Text>

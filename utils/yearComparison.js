@@ -1,5 +1,5 @@
 import { employeeInsuranceDefaults, isEngineer, supportsEngineer, engineerUnsupportedMessage } from "./employeeContributions";
-import { supportedTaxYears } from "../rules";
+import { latestTaxYear, supportedTaxYears } from "../rules";
 import { calculateBusinessResults } from "./business";
 import { calculateEmployeeForGrossMonth, solveEngineerGrossForNet } from "./employeeCalculation";
 
@@ -8,7 +8,7 @@ const isSupportedYear = (year) => supportedTaxYears.includes(Number(year));
 export const getDefaultComparisonYears = (selectedYear) => {
   const year = isSupportedYear(selectedYear)
     ? Number(selectedYear)
-    : supportedTaxYears[0];
+    : latestTaxYear;
   const index = supportedTaxYears.indexOf(year);
   const otherYear = supportedTaxYears[index + 1] ?? supportedTaxYears[index - 1];
   return [otherYear, year].sort((a, b) => a - b);

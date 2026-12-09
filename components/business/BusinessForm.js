@@ -22,7 +22,7 @@ import { SidebarSubSection, SidebarSubSectionAccordion } from "../layout";
 import FormElements from "../input";
 import { useCalculateBusiness, useBusinessActions } from "hooks";
 import { BusinessNegotiateWidget } from "../../features";
-import { getTaxRules, supportedTaxYears } from "../../rules";
+import { getTaxRules, getTaxYearEstimateNote, getTaxYearLabel, supportedTaxYears } from "../../rules";
 import { isBusinessGrossIncomeMissing } from "../../utils/formState";
 import { formatRatePercentage } from "../../utils";
 import { inlineLinkStyles } from "../../styles/inlineLink";
@@ -70,6 +70,7 @@ const BusinessForm = ({ showCalculatorType = true }) => {
     minimumPresumedIncome,
   } = userDetails;
   const rules = getTaxRules(taxationYear);
+  const estimateNote = getTaxYearEstimateNote(taxationYear);
   const firstYearsDiscount = rules.business.firstYearsDiscount;
   const minimumIncomeRules = rules.business.minimumPresumedIncome;
   const grossIncomeMissing = isBusinessGrossIncomeMissing(grossIncome);
@@ -116,9 +117,10 @@ const BusinessForm = ({ showCalculatorType = true }) => {
             defaultValue={taxationYear}
             options={supportedTaxYears.map((year) => ({
               value: String(year),
-              text: String(year),
+              text: getTaxYearLabel(year),
             }))}
           />
+          {estimateNote && <Text mt={2} fontSize="xs" color="gray.700">{estimateNote}</Text>}
         </Box>
 
         <Box mt={4}>

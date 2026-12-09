@@ -19,7 +19,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import EmployeeInsuranceFields from "../../components/employee/EmployeeInsuranceFields";
-import { getTaxRules, supportedTaxYears } from "../../rules";
+import { getTaxRules, getTaxYearLabel, supportedTaxYears } from "../../rules";
 import { formatRatePercentage, getInsuranceMonthlyAmounts } from "../../utils";
 import { CALCULATOR_LABELS } from "../../constants/calculators";
 import {
@@ -152,7 +152,7 @@ export const ComparisonForm = ({ input, setInput, settings = false }) => {
           <FormControl>
             <FormLabel htmlFor="comparison-year" fontSize="sm" fontWeight="600">Φορολογικό έτος</FormLabel>
             <Select id="comparison-year" value={input.taxationYear} onChange={(event) => changeYear(event.target.value)}>
-              {supportedTaxYears.map((year) => <option key={year} value={year}>{year}</option>)}
+              {supportedTaxYears.map((year) => <option key={year} value={year}>{getTaxYearLabel(year)}</option>)}
             </Select>
           </FormControl>
           {company ? (

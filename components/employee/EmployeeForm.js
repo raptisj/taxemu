@@ -22,7 +22,7 @@ import CalculatorSwitchDialog from "../navigation/CalculatorSwitchDialog";
 import FormElements from "components/input";
 import { ChevronDownIcon } from "@chakra-ui/icons";
 import { useEmployeeActions, useCalculateEmployee } from "hooks";
-import { getTaxRules, supportedTaxYears } from "../../rules";
+import { getTaxRules, getTaxYearEstimateNote, getTaxYearLabel, supportedTaxYears } from "../../rules";
 import EmployeeInsuranceFields from "./EmployeeInsuranceFields";
 import { isEngineer } from "../../utils/employeeContributions";
 import { inlineLinkStyles } from "../../styles/inlineLink";
@@ -62,10 +62,11 @@ const EmployeeForm = ({ showCalculatorType = true }) => {
     ageGroup,
   } = userDetails;
   const rules = getTaxRules(taxationYear);
+  const estimateNote = getTaxYearEstimateNote(taxationYear);
 
   const taxationYearOptions = supportedTaxYears.map((year) => ({
     value: String(year),
-    text: String(year),
+    text: getTaxYearLabel(year),
   }));
 
   return (
@@ -223,6 +224,7 @@ const EmployeeForm = ({ showCalculatorType = true }) => {
                 defaultValue={taxationYear}
                 options={taxationYearOptions}
               />
+              {estimateNote && <Text mt={2} fontSize="xs" color="gray.700">{estimateNote}</Text>}
             </Box>
 
             <Box mt={4}>

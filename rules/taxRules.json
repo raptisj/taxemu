@@ -1489,10 +1489,13 @@
             "3": 0.2
           },
           "fourOrMore": {
-            "exemptThrough": 20000,
             "thirdBracketBaseRate": 0.18,
             "decrementPerAdditionalChild": 0.02,
             "minimumRate": 0
+          },
+          "zeroRate": {
+            "minimumChildren": 4,
+            "through": 20000
           }
         },
         "ageRelief": {
@@ -1570,5 +1573,764 @@
         "showChildren": true
       }
     }
+  },
+  "2027": {
+    "year": 2027,
+    "sources": [
+      {
+        "name": "AADE Circular O.3055/2026 — 2027 brackets and advance tax (Arts. 4, 12 and 53)",
+        "url": "https://www.aade.gr/egkyklioi-kai-apofaseis/o-3055-19-11-2026"
+      },
+      {
+        "name": "Government Gazette A 227/2026 — Law 5355/2026",
+        "url": "https://search.et.gr/el/fek/?fekId=808350"
+      },
+      {
+        "name": "2026 baseline (estimate input): e-EFKA Circular 5/2026 — employee contribution ceiling",
+        "url": "https://www.e-efka.gov.gr/el/egkyklioi-kai-genika-eggrapha/egkyklios-52026"
+      },
+      {
+        "name": "2026 baseline (estimate input): e-EFKA Circular 6/2026 — non-salaried insurance categories",
+        "url": "https://www.e-efka.gov.gr/el/egkyklioi-kai-genika-eggrapha/egkyklios-62026"
+      },
+      {
+        "name": "Ministry of Economy and Finance income-tax guide",
+        "url": "https://minfin.gov.gr/forologiki-politiki/forologikos-odigos/forologia-eisodimatos/"
+      },
+      {
+        "name": "AADE 2026 tax handbook — dependent-child tax credit",
+        "url": "https://www.aade.gr/sites/default/files/2026-05/egxeiridio_erotiseon_apantiseon_forologias_may_2026.pdf"
+      },
+      {
+        "name": "AADE guide — advance tax mechanics (rate superseded for 2027 by O.3055/2026)",
+        "url": "https://www.aade.gr/exypiretisi-enimerosi/hristikoi-odigoi/enarxi-epiheirimatikis-drastiriotitas/prokataboli-foroy-eisodimatos-apo-epiheirimatiki"
+      },
+      {
+        "name": "AADE guide — first-three-years business tax relief",
+        "url": "https://www.aade.gr/exypiretisi-enimerosi/hristikoi-odigoi/enarxi-epiheirimatikis-drastiriotitas/ypoboli-diloseon-forologias-eisodimatos"
+      },
+      {
+        "name": "AADE basic VAT rates",
+        "url": "https://www.aade.gr/exypiretisi-enimerosi/hristikoi-odigoi/enarxi-epiheirimatikis-drastiriotitas/basikoi-syntelestes-fpa"
+      },
+      {
+        "name": "AADE Circular E.2113/2025 — 2026 island VAT reductions",
+        "url": "https://www.aade.gr/egkyklioi-kai-apofaseis/e-2113-31-12-2025"
+      },
+      {
+        "name": "2026 baseline (estimate input): e-EFKA Circular 4/2026 — salaried engineer ceiling and categories, §§1–3, pp. 2–3",
+        "url": "https://www.e-efka.gov.gr/el/egkyklioi-kai-genika-eggrapha/egkyklios-42026"
+      },
+      {
+        "name": "e-EFKA Circular 38/2024 — standard contribution rates and engineer coverage code 1022",
+        "url": "https://www.e-efka.gov.gr/el/egkyklioi-kai-genika-eggrapha/egkyklios-38-24122024"
+      },
+      {
+        "name": "e-EFKA Circular 8/2021 — engineer categories and gifts, §§1–2 and 4.3",
+        "url": "https://www.e-efka.gov.gr/sites/default/files/2021-01/%CE%95%CE%93%CE%9A.%208_2021.pdf"
+      },
+      {
+        "name": "e-EFKA Circular 6/2017 — engineer coverage and pension, §§1–2, pp. 2–3",
+        "url": "https://www.e-efka.gov.gr/sites/default/files/2018-05/EGK_6_14-02-2017.pdf"
+      },
+      {
+        "name": "e-EFKA General Document 17 September 2024 — fixed contributions and gifts, p. 9",
+        "url": "https://www.efka.gov.gr/sites/default/files/2024-09/1283148_17092024.pdf"
+      },
+      {
+        "name": "TEKA — salaried engineer contributions",
+        "url": "https://teka.gov.gr/eisfores/"
+      },
+      {
+        "name": "TEKA — eligibility",
+        "url": "https://teka.gov.gr/ypagogi/"
+      },
+      {
+        "name": "e-EFKA salaried-insurance FAQ — annual contribution ceiling and 2026 minimum wage baseline",
+        "url": "https://www.e-efka.gov.gr/el/sychnes-eroteseis/asphalisi-eisphores/asphalismenoi/misthotoi-0/genikes-eroteseis"
+      }
+    ],
+    "employee": {
+      "insurance": {
+        "employeeRate": 0.1337,
+        "employerRate": 0.2179,
+        "monthlyContributionCap": 7761.94,
+        "engineer": {
+          "coverageCode": "1022",
+          "insuredMonths": 12,
+          "defaultCategory": 1,
+          "components": [
+            {
+              "id": "pension",
+              "label": "Κύρια σύνταξη",
+              "employeeRate": 0.0667,
+              "employerRate": 0.1333,
+              "sourceUrls": [
+                "https://www.e-efka.gov.gr/sites/default/files/2018-05/EGK_6_14-02-2017.pdf"
+              ]
+            },
+            {
+              "id": "healthKind",
+              "label": "Υγεία — παροχές σε είδος",
+              "employeeRate": 0.0165,
+              "employerRate": 0.038,
+              "sourceUrls": [
+                "https://www.e-efka.gov.gr/el/egkyklioi-kai-genika-eggrapha/egkyklios-38-24122024"
+              ]
+            },
+            {
+              "id": "healthCash",
+              "label": "Υγεία — παροχές σε χρήμα",
+              "employeeRate": 0.004,
+              "employerRate": 0.0025,
+              "sourceUrls": [
+                "https://www.e-efka.gov.gr/el/egkyklioi-kai-genika-eggrapha/egkyklios-38-24122024"
+              ]
+            },
+            {
+              "id": "other",
+              "label": "Λοιπές υποχρεωτικές εισφορές",
+              "employeeRate": 0.0165,
+              "employerRate": 0.0141,
+              "sourceUrls": [
+                "https://www.e-efka.gov.gr/el/egkyklioi-kai-genika-eggrapha/egkyklios-38-24122024"
+              ]
+            }
+          ],
+          "supplementaryMonthlyAmounts": [
+            46.57,
+            56.13,
+            66.88
+          ],
+          "supplementaryEmployeeShare": 0.5,
+          "lumpSumMonthlyAmounts": [
+            31.05,
+            37.02,
+            44.18
+          ],
+          "sourceUrls": [
+            "https://www.e-efka.gov.gr/el/egkyklioi-kai-genika-eggrapha/egkyklios-42026",
+            "https://www.e-efka.gov.gr/el/egkyklioi-kai-genika-eggrapha/egkyklios-38-24122024",
+            "https://www.e-efka.gov.gr/sites/default/files/2021-01/%CE%95%CE%93%CE%9A.%208_2021.pdf",
+            "https://www.e-efka.gov.gr/sites/default/files/2018-05/EGK_6_14-02-2017.pdf",
+            "https://www.efka.gov.gr/sites/default/files/2024-09/1283148_17092024.pdf",
+            "https://teka.gov.gr/eisfores/",
+            "https://teka.gov.gr/ypagogi/"
+          ]
+        }
+      },
+      "incomeTax": {
+        "kind": "progressiveByAgeAndChildren",
+        "bracketsByAgeAndChildren": {
+          "A30P": {
+            "0": [
+              {
+                "upTo": 10000,
+                "rate": 0.09
+              },
+              {
+                "upTo": 20000,
+                "rate": 0.2
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.26
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "1": [
+              {
+                "upTo": 10000,
+                "rate": 0.09
+              },
+              {
+                "upTo": 20000,
+                "rate": 0.18
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.24
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "2": [
+              {
+                "upTo": 10000,
+                "rate": 0.09
+              },
+              {
+                "upTo": 20000,
+                "rate": 0.16
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.22
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "3": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.2
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "4": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.18
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "5": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.16
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ]
+          },
+          "U25": {
+            "0": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.26
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "1": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.24
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "2": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.22
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "3": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.2
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "4": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.18
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "5": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.16
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ]
+          },
+          "A26_30": {
+            "0": [
+              {
+                "upTo": 10000,
+                "rate": 0.09
+              },
+              {
+                "upTo": 20000,
+                "rate": 0.09
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.26
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "1": [
+              {
+                "upTo": 10000,
+                "rate": 0.09
+              },
+              {
+                "upTo": 20000,
+                "rate": 0.09
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.24
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "2": [
+              {
+                "upTo": 10000,
+                "rate": 0.09
+              },
+              {
+                "upTo": 20000,
+                "rate": 0.09
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.22
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "3": [
+              {
+                "upTo": 10000,
+                "rate": 0
+              },
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.2
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "4": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.18
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ],
+            "5": [
+              {
+                "upTo": 20000,
+                "rate": 0
+              },
+              {
+                "upTo": 30000,
+                "rate": 0.16
+              },
+              {
+                "upTo": 40000,
+                "rate": 0.34
+              },
+              {
+                "upTo": 60000,
+                "rate": 0.39
+              },
+              {
+                "upTo": null,
+                "rate": 0.44
+              }
+            ]
+          }
+        },
+        "additionalChildren": {
+          "baseChildren": 4,
+          "bracketUpTo": 30000,
+          "baseRate": 0.18,
+          "decrementPerAdditionalChild": 0.02,
+          "minimumRate": 0
+        }
+      },
+      "taxCredit": {
+        "amountByChildren": {
+          "0": 777,
+          "1": 900,
+          "2": 1120,
+          "3": 1340,
+          "4": 1580,
+          "5": 1780
+        },
+        "additionalChildAmount": 220,
+        "additionalChildrenStartAfter": 5,
+        "reductionExemptAtOrAboveChildren": 5,
+        "reductionStartsAbove": 12000,
+        "reductionRate": 0.02
+      },
+      "returningResident": {
+        "taxableIncomeMultiplier": 0.5
+      }
+    },
+    "business": {
+      "minimumPresumedIncome": {
+        "enabled": true,
+        "monthlyMinimumSalary": 920,
+        "salaryPaymentsPerYear": 14,
+        "payrollRate": 0.1,
+        "payrollAdditionCap": 15000,
+        "highestEmployeeCap": 30000,
+        "turnoverRate": 0.05,
+        "overallCap": 50000,
+        "highestEmployeeComparison": "total"
+      },
+      "insurance": {
+        "specialScale": 0,
+        "monthlyUnemploymentContribution": 10,
+        "monthlyAmounts": [
+          150.46,
+          250.77,
+          300.93,
+          360.63,
+          433.47,
+          519.45,
+          675.87
+        ]
+      },
+      "incomeTax": {
+        "kind": "progressiveWithAgeAndChildren",
+        "brackets": [
+          {
+            "upTo": 10000,
+            "rate": 0.09
+          },
+          {
+            "upTo": 20000,
+            "rate": 0.2
+          },
+          {
+            "upTo": 30000,
+            "rate": 0.26
+          },
+          {
+            "upTo": 40000,
+            "rate": 0.34
+          },
+          {
+            "upTo": 60000,
+            "rate": 0.39
+          },
+          {
+            "upTo": null,
+            "rate": 0.44
+          }
+        ],
+        "children": {
+          "secondBracketRates": {
+            "0": 0.2,
+            "1": 0.18,
+            "2": 0.16,
+            "3": 0.09
+          },
+          "thirdBracketRates": {
+            "0": 0.26,
+            "1": 0.24,
+            "2": 0.22,
+            "3": 0.2
+          },
+          "fourOrMore": {
+            "thirdBracketBaseRate": 0.18,
+            "decrementPerAdditionalChild": 0.02,
+            "minimumRate": 0
+          },
+          "zeroRate": {
+            "minimumChildren": 3,
+            "through": 20000
+          }
+        },
+        "ageRelief": {
+          "maximumTaxableIncome": 20000,
+          "ratesByAgeGroup": {
+            "U25": [
+              0,
+              0
+            ],
+            "A26_30": [
+              0.09,
+              0.09
+            ]
+          }
+        }
+      },
+      "firstYearsDiscount": {
+        "enabled": true,
+        "maximumGrossIncome": 10000,
+        "taxMultiplier": 0.5
+      },
+      "taxPrepayment": {
+        "rate": 0.5,
+        "discountMultiplier": 0.5,
+        "minimumAssessmentAmount": 30
+      },
+      "withholding": {
+        "rate": 0.2
+      },
+      "invoice": {
+        "vatRates": [
+          0.24,
+          0.13,
+          0.06,
+          0.04
+        ],
+        "islandVatRates": {
+          "0.24": 0.17,
+          "0.13": 0.09,
+          "0.06": 0.04,
+          "0.04": 0.03
+        },
+        "withholdingRates": [
+          0.2
+        ]
+      }
+    },
+    "ui": {
+      "ageGroups": [
+        {
+          "value": "U25",
+          "text": "Έως 25"
+        },
+        {
+          "value": "A26_30",
+          "text": "26 έως 30"
+        },
+        {
+          "value": "A30P",
+          "text": "Άνω των 30"
+        }
+      ],
+      "employee": {
+        "salaryMonthOptions": [
+          12,
+          14,
+          14.5
+        ],
+        "maximumChildren": null,
+        "showAgeGroup": true
+      },
+      "business": {
+        "maximumChildren": null,
+        "showAgeGroup": true,
+        "showChildren": true
+      }
+    },
+    "estimateFromYear": 2026
   }
 }

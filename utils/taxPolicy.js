@@ -96,14 +96,6 @@ const resolveBusinessModifierBrackets = (
   const childRules = policy.children;
 
   if (children >= 4) {
-    brackets.forEach((bracket) => {
-      if (
-        bracket.upTo !== null &&
-        bracket.upTo <= childRules.fourOrMore.exemptThrough
-      ) {
-        bracket.rate = 0;
-      }
-    });
     brackets[2].rate = toFixedNumber(
       Math.max(
         childRules.fourOrMore.minimumRate,
@@ -121,6 +113,13 @@ const resolveBusinessModifierBrackets = (
       brackets[2].rate,
       childRules.thirdBracketRates[String(children)] ?? brackets[2].rate,
     );
+  }
+
+  const { minimumChildren, through } = childRules.zeroRate;
+  if (children >= minimumChildren) {
+    brackets.forEach((bracket) => {
+      if (bracket.upTo !== null && bracket.upTo <= through) bracket.rate = 0;
+    });
   }
 
   if (taxableIncome <= policy.ageRelief.maximumTaxableIncome) {

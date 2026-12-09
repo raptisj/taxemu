@@ -91,6 +91,14 @@ export const validateTaxRules = (rulesByYear = taxRulesByYear) => {
     }
 
     validateSources(rules.sources, `${yearKey}.sources`);
+    if (rules.estimateFromYear !== undefined) {
+      const baseline = rulesByYear[rules.estimateFromYear];
+      if (!Number.isInteger(rules.estimateFromYear) ||
+          rules.estimateFromYear >= rules.year ||
+          !baseline || baseline.estimateFromYear !== undefined) {
+        throw new Error(`${yearKey}.estimateFromYear must identify an earlier non-estimated year`);
+      }
+    }
 
     ["employee", "business"].forEach((entity) => {
       const policy = rules[entity]?.incomeTax;
@@ -477,10 +485,13 @@ export const validateTaxRules = (rulesByYear = taxRulesByYear) => {
         children?.fourOrMore?.minimumRate,
         `${yearKey}.business.incomeTax.children.fourOrMore.minimumRate`,
       );
-      assertNonNegativeNumber(
-        children?.fourOrMore?.exemptThrough,
-        `${yearKey}.business.incomeTax.children.fourOrMore.exemptThrough`,
-      );
+      const { minimumChildren, through } = children?.zeroRate ?? {};
+      if (!Number.isInteger(minimumChildren) || minimumChildren < 1) {
+        throw new Error(`${yearKey}.business.incomeTax.children.zeroRate.minimumChildren must be a positive integer`);
+      }
+      if (!businessRules.incomeTax.brackets.some(({ upTo }) => upTo === through && upTo !== null)) {
+        throw new Error(`${yearKey}.business.incomeTax.children.zeroRate.through must match a bracket boundary`);
+      }
       assertNonNegativeNumber(
         ageRelief?.maximumTaxableIncome,
         `${yearKey}.business.incomeTax.ageRelief.maximumTaxableIncome`,
@@ -629,7 +640,9 @@ export const supportedTaxYears = Object.keys(taxRulesByYear)
   .map(Number)
   .sort((a, b) => b - a);
 
-export const latestTaxYear = supportedTaxYears[0];
+export const latestTaxYear = supportedTaxYears.find(
+  (year) => taxRulesByYear[year].estimateFromYear === undefined,
+);
 
 export const getTaxRules = (year) => {
   const rules = taxRulesByYear[String(year)];
@@ -641,3 +654,12 @@ export const getTaxRules = (year) => {
 
 export const getEmployeeRules = (year) => getTaxRules(year).employee;
 export const getBusinessRules = (year) => getTaxRules(year).business;
+
+export const getTaxYearLabel = (year) =>
+  getTaxRules(year).estimateFromYear === undefined ? String(year) : `${year} (εκτίμηση)`;
+
+export const getTaxYearEstimateNote = (year) => {
+  const { estimateFromYear } = getTaxRules(year);
+  if (estimateFromYear === undefined) return null;
+  return `Εκτίμηση για το ${year}: οι ασφαλιστικές εισφορές, τα όριά τους και ο κατώτατος μισθός για το τεκμαρτό εισόδημα βασίζονται στα στοιχεία του ${estimateFromYear}.`;
+};

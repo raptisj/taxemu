@@ -16,7 +16,7 @@ export default function EmployeeInsuranceFields({ details, onChange, idPrefix = 
     <Stack spacing={4} mt={4}>
       <Field id={`${idPrefix}-insurance-profile`} label="Ασφαλιστικό προφίλ" value={details.insuranceProfile ?? "general"} onChange={(value) => onChange({ insuranceProfile: value })}>
         <option value="general">Γενικός μισθωτός</option>
-        <option value="engineer" disabled={!engineer && !selected}>Μισθωτός μηχανικός (2026)</option>
+        <option value="engineer" disabled={!engineer && !selected}>Μισθωτός μηχανικός</option>
       </Field>
       {selected && !engineer && <Text role="alert" fontSize="sm" color="orange.800">{engineerUnsupportedMessage(details.taxationYear)}</Text>}
       {selected && engineer && (
