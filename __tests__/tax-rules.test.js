@@ -7,12 +7,13 @@ import {
   supportedTaxYears,
   validateTaxRules,
 } from "../rules";
+import { calculateTaxPrepayment } from "../utils/business";
 import { calculateIncomeTaxFromPolicy } from "../utils/taxPolicy";
 
 describe("annual tax rules", () => {
   it("loads every supported year as a complete, valid rules object", () => {
     expect(validateTaxRules()).toBe(true);
-    expect(supportedTaxYears).toEqual([2026, 2025, 2024, 2023, 2022, 2021]);
+    expect(supportedTaxYears).toEqual([2027, 2026, 2025, 2024, 2023, 2022, 2021]);
     expect(latestTaxYear).toBe(2026);
 
     supportedTaxYears.forEach((year) => {
@@ -38,6 +39,43 @@ describe("annual tax rules", () => {
       expect(rules.ui.employee).toBeDefined();
       expect(rules.ui.business).toBeDefined();
     });
+  });
+
+  it("makes 2027 opt-in and carries documented 2026 estimate inputs", () => {
+    expect(getTaxRules(2027).estimateFromYear).toBe(2026);
+    expect(getEmployeeRules(2027).insurance).toEqual(getEmployeeRules(2026).insurance);
+    expect(getBusinessRules(2027).insurance).toEqual(getBusinessRules(2026).insurance);
+    expect(getBusinessRules(2027).minimumPresumedIncome.monthlyMinimumSalary).toBe(920);
+  });
+
+  it.each([
+    [2026, 3, 20000, 1800],
+    [2026, 3, 25000, 2800],
+    [2027, 2, 20000, 2500],
+    [2027, 3, 20000, 0],
+    [2027, 3, 20001, 0.2],
+    [2027, 3, 25000, 1000],
+    [2027, 4, 25000, 900],
+  ])("calculates %i bracket tax with %i children on €%i", (year, children, taxableIncome, tax) => {
+    for (const getRules of [getEmployeeRules, getBusinessRules]) {
+      expect(calculateIncomeTaxFromPolicy({
+        taxableIncome,
+        policy: getRules(year).incomeTax,
+        ageGroup: "A30P",
+        children,
+      }).tax).toBeCloseTo(tax, 2);
+    }
+  });
+
+  it("applies 50% advance tax only from the 2027 tax year", () => {
+    const prepayment = (year) => calculateTaxPrepayment({
+      incomeTax: 2000,
+      withholdingTax: 0,
+      prePaidTaxDiscount: false,
+      ...getBusinessRules(year).taxPrepayment,
+    });
+    expect(prepayment(2026)).toBe(1100);
+    expect(prepayment(2027)).toBe(1000);
   });
 
   it("contains the corrected 2025 and 2026 contribution values", () => {
@@ -151,6 +189,6 @@ describe("annual tax rules", () => {
   });
 
   it("rejects unsupported years with a useful error", () => {
-    expect(() => getTaxRules(2027)).toThrow("Unsupported taxation year: 2027");
+    expect(() => getTaxRules(2028)).toThrow("Unsupported taxation year: 2028");
   });
 });

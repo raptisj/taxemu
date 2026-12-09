@@ -11,7 +11,7 @@ export const employeeInsuranceDefaults = Object.freeze({
 export const isEngineer = (details) => details.insuranceProfile === ENGINEER_PROFILE;
 export const supportsEngineer = (year) => Boolean(getEmployeeRules(year).insurance.engineer);
 export const engineerUnsupportedMessage = (year) =>
-  `Το προφίλ μισθωτού μηχανικού υποστηρίζεται μόνο για το 2026. Δεν υπάρχουν κανόνες για το ${year}.`;
+  `Δεν υπάρχουν διαθέσιμοι κανόνες για το προφίλ μισθωτού μηχανικού για το ${year}.`;
 
 export const moneyToCents = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 const toMills = (value) => Math.round(value * 1000);
