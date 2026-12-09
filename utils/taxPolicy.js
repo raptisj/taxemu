@@ -88,7 +88,6 @@ const selectDemographicBrackets = (policy, ageGroup, children) => {
 
 const resolveBusinessModifierBrackets = (
   policy,
-  taxableIncome,
   ageGroup,
   children,
 ) => {
@@ -122,12 +121,12 @@ const resolveBusinessModifierBrackets = (
     });
   }
 
-  if (taxableIncome <= policy.ageRelief.maximumTaxableIncome) {
-    const ageRates = policy.ageRelief.ratesByAgeGroup[ageGroup];
-    if (ageRates) {
-      brackets[0].rate = Math.min(brackets[0].rate, ageRates[0]);
-      brackets[1].rate = Math.min(brackets[1].rate, ageRates[1]);
-    }
+  // Youth rates apply to the first two brackets, even when total income
+  // reaches a higher bracket. Keep any more favorable family rate.
+  const ageRates = policy.ageRelief.ratesByAgeGroup[ageGroup];
+  if (ageRates) {
+    brackets[0].rate = Math.min(brackets[0].rate, ageRates[0]);
+    brackets[1].rate = Math.min(brackets[1].rate, ageRates[1]);
   }
 
   return brackets;
@@ -159,7 +158,6 @@ export const calculateIncomeTaxFromPolicy = ({
   if (policy.kind === "progressiveWithAgeAndChildren") {
     const brackets = resolveBusinessModifierBrackets(
       policy,
-      taxableIncome,
       ageGroup,
       children,
     );

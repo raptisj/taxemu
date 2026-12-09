@@ -38,27 +38,17 @@ describe("calculateTax2026Entrepreneur", () => {
     ).toThrow("children must be a non-negative integer");
   });
 
-  it("applies U25 age relief only up to 20k", () => {
-    const withinRelief = calculateTax2026Entrepreneur({
-      taxableIncome: 20000,
-      ageGroup: AGE_GROUPS.U25,
-      children: 0,
-    });
-
-    expect(withinRelief.tax).toBe(0);
-    expect(withinRelief.appliedRates["0-10k"]).toBe(0);
-    expect(withinRelief.appliedRates["10-20k"]).toBe(0);
-    expect(withinRelief.appliedRates["20-30k"]).toBe(0.26);
-
-    const aboveRelief = calculateTax2026Entrepreneur({
+  it("keeps the first two U25 rates at zero above the second bracket", () => {
+    const result = calculateTax2026Entrepreneur({
       taxableIncome: 20001,
       ageGroup: AGE_GROUPS.U25,
       children: 0,
     });
 
-    expect(aboveRelief.appliedRates["0-10k"]).toBe(0.09);
-    expect(aboveRelief.appliedRates["10-20k"]).toBe(0.2);
-    expect(aboveRelief.tax).toBeCloseTo(2900.26, 2);
+    expect(result.appliedRates["0-10k"]).toBe(0);
+    expect(result.appliedRates["10-20k"]).toBe(0);
+    expect(result.appliedRates["20-30k"]).toBe(0.26);
+    expect(result.tax).toBeCloseTo(0.26, 2);
   });
 
   it("adjusts rates for children and calculates progressive tax", () => {
@@ -416,5 +406,39 @@ describe("calculateMinimumPresumedBusinessIncome", () => {
       breakdown: null,
     });
     expect(() => calculate(0)).toThrow("businessAge");
+  });
+});
+
+describe.each([2026, 2027])("business youth tax brackets in %i", (year) => {
+  const taxAt = (toBeTaxed, ageGroup, children = 0) =>
+    calculateBusinessScalesTax({
+      toBeTaxed,
+      ageGroup,
+      children,
+      policy: getBusinessRules(year).incomeTax,
+    });
+
+  it.each([
+    [19999, 0],
+    [20000, 0],
+    [20001, 0.26],
+    [25000, 1300],
+  ])("calculates U25 tax on €%i of taxable profit", (profit, tax) => {
+    expect(taxAt(profit, AGE_GROUPS.U25)).toBeCloseTo(tax, 2);
+  });
+
+  it.each([
+    [19999, 1799.91],
+    [20000, 1800],
+    [20001, 1800.26],
+    [25000, 3100],
+  ])("calculates age 26–30 tax on €%i of taxable profit", (profit, tax) => {
+    expect(taxAt(profit, AGE_GROUPS.A26_30)).toBeCloseTo(tax, 2);
+  });
+
+  it("does not override a lower family rate or change the over-30 brackets", () => {
+    expect(taxAt(25000, AGE_GROUPS.A26_30, 4)).toBe(900);
+    expect(taxAt(25000, AGE_GROUPS.A26_30, 3)).toBe(year === 2027 ? 1000 : 2800);
+    expect(taxAt(25000, AGE_GROUPS.A30P)).toBe(4200);
   });
 });

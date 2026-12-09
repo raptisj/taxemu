@@ -492,25 +492,23 @@ export const validateTaxRules = (rulesByYear = taxRulesByYear) => {
       if (!businessRules.incomeTax.brackets.some(({ upTo }) => upTo === through && upTo !== null)) {
         throw new Error(`${yearKey}.business.incomeTax.children.zeroRate.through must match a bracket boundary`);
       }
-      assertNonNegativeNumber(
-        ageRelief?.maximumTaxableIncome,
-        `${yearKey}.business.incomeTax.ageRelief.maximumTaxableIncome`,
-      );
-      Object.entries(ageRelief?.ratesByAgeGroup ?? {}).forEach(
-        ([ageGroup, rates]) => {
-          if (!Array.isArray(rates) || rates.length < 2) {
-            throw new Error(
-              `${yearKey}.business.incomeTax.ageRelief.ratesByAgeGroup.${ageGroup} must contain two rates`,
-            );
-          }
-          rates.forEach((rate, index) =>
-            assertRate(
-              rate,
-              `${yearKey}.business.incomeTax.ageRelief.ratesByAgeGroup.${ageGroup}[${index}]`,
-            ),
+      const ratesByAgeGroup = ageRelief?.ratesByAgeGroup;
+      if (!ratesByAgeGroup || typeof ratesByAgeGroup !== "object" || Array.isArray(ratesByAgeGroup)) {
+        throw new Error(`${yearKey}.business.incomeTax.ageRelief.ratesByAgeGroup must be an object`);
+      }
+      Object.entries(ratesByAgeGroup).forEach(([ageGroup, rates]) => {
+        if (!Array.isArray(rates) || rates.length !== 2) {
+          throw new Error(
+            `${yearKey}.business.incomeTax.ageRelief.ratesByAgeGroup.${ageGroup} must contain two rates`,
           );
-        },
-      );
+        }
+        rates.forEach((rate, index) =>
+          assertRate(
+            rate,
+            `${yearKey}.business.incomeTax.ageRelief.ratesByAgeGroup.${ageGroup}[${index}]`,
+          ),
+        );
+      });
     }
 
     ["employee", "business"].forEach((entity) => {
