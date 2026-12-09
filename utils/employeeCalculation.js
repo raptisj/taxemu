@@ -4,7 +4,6 @@ import {
   calculateChildrenDiscount,
   ceilMoney,
   getEmployeeTaxCreditAmount,
-  omitDiscountIfNegative,
   roundMoney,
   toFixedNumber,
 } from "./employee";
@@ -74,12 +73,15 @@ export const calculateEmployeeForGrossMonth = (
     reductionStartsAbove: rules.taxCredit.reductionStartsAbove,
     reductionRate: rules.taxCredit.reductionRate,
   });
-  const canApplyDiscount = ceilMoney(taxBeforeDiscount) > childDiscountAmount;
+  const initialTaxYear = engineer
+    ? moneyToCents(taxBeforeDiscount)
+    : ceilMoney(taxBeforeDiscount);
   const taxAfterDiscount = engineer
     ? moneyToCents(Math.max(0, taxBeforeDiscount - discount))
-    : canApplyDiscount
-      ? omitDiscountIfNegative(taxBeforeDiscount, discount)
-      : 0;
+    : Math.max(0, initialTaxYear - ceilMoney(discount));
+  // The credit cannot exceed the tax due. Report the amount actually used
+  // so the adjustment reconciles with the initial and final tax.
+  const appliedDiscount = moneyToCents(initialTaxYear - taxAfterDiscount);
   const finalIncomeBeforeRounding =
     grossAfterInsuranceMonthly - taxAfterDiscount / salaryMonthCount;
   const finalIncomeMonthly = toFixedNumber(finalIncomeBeforeRounding, engineer ? 2 : 0);
@@ -103,8 +105,8 @@ export const calculateEmployeeForGrossMonth = (
       contributionBreakdown,
       monthlyAmountsAreAverages: engineer,
       initialTax: {
-        month: (engineer ? moneyToCents(taxBeforeDiscount) : ceilMoney(taxBeforeDiscount)) / salaryMonthCount,
-        year: engineer ? moneyToCents(taxBeforeDiscount) : ceilMoney(taxBeforeDiscount),
+        month: initialTaxYear / salaryMonthCount,
+        year: initialTaxYear,
       },
       employerObligations: {
         month: employerMonthlyDues,
@@ -129,15 +131,15 @@ export const calculateEmployeeForGrossMonth = (
         ),
       },
       childrenDiscountAmount: {
-        month: discount / salaryMonthCount,
-        year: discount,
+        month: appliedDiscount / salaryMonthCount,
+        year: appliedDiscount,
       },
       taxableIncome: {
         month: engineer ? taxableSum / salaryMonthCount : ceilMoney(taxableSum / salaryMonthCount),
         year: taxableSum,
       },
       taxAfterDiscount,
-      currentInsuranceDiscount: ceilMoney(discount),
+      currentInsuranceDiscount: appliedDiscount,
       insurance: {
         month: insuranceMonthly,
         year: employeeAnnualDues,

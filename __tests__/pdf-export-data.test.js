@@ -41,22 +41,23 @@ const businessInput = {
   },
 };
 
-const buildEmployeeDetails = () => {
-  const calculation = calculateEmployeeForGrossMonth(employeeInput, 2000);
+const buildEmployeeDetails = (overrides = {}) => {
+  const input = { ...employeeInput, ...overrides };
+  const calculation = calculateEmployeeForGrossMonth(input, input.grossIncomeMonthly);
   return {
-    ...employeeInput,
+    ...input,
     ...calculation.calculatedState,
     finalIncomeMonthly: calculation.finalIncomeMonthly,
     finalIncomeYearly: calculation.finalIncomeYearly,
     tableResults: {
       ...calculation.calculatedState,
-      grossIncome: { month: 2000, year: 28000 },
+      grossIncome: { month: input.grossIncomeMonthly, year: input.grossIncomeYearly },
       finalIncome: {
         month: calculation.finalIncomeMonthly,
         year: calculation.finalIncomeYearly,
       },
-      taxationYear: 2026,
-      calculationInput: getComparisonInput("employee", employeeInput),
+      taxationYear: input.taxationYear,
+      calculationInput: getComparisonInput("employee", input),
     },
   };
 };
@@ -110,6 +111,20 @@ describe("personal calculation PDF data", () => {
     expect(data.results.find(({ key }) => key === "adjustment").value.month).toBeCloseTo(38, 0);
     expect(data.comparison).toBeNull();
     expect(data.sources.length).toBeGreaterThan(0);
+  });
+
+  it("exports the applied credit rather than the unused eligible amount", () => {
+    const data = buildPersonalCalculationPdfData({
+      entity: "employee",
+      details: buildEmployeeDetails({
+        grossIncomeMonthly: 25000 / 14,
+        grossIncomeYearly: 25000,
+        numberOfChildren: 4,
+      }),
+    });
+
+    expect(data.results.find(({ key }) => key === "adjustment").value.year).toBe(298);
+    expect(data.results.find(({ key }) => key === "tax").value.year).toBe(0);
   });
 
   it("includes the active employee year comparison", () => {

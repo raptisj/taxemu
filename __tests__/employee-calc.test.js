@@ -54,8 +54,36 @@ describe("calculateEmployeeForGrossMonth", () => {
     );
 
     expect(result.calculatedState.initialTax.year).toBe(597);
-    expect(result.calculatedState.childrenDiscountAmount.year).toBe(2000);
+    expect(result.calculatedState.childrenDiscountAmount.year).toBe(597);
     expect(result.calculatedState.finalTax.year).toBe(0);
+  });
+
+  it.each([
+    [18000, 0, 0, 0],
+    [25000, 298, 298, 0],
+    [32500, 1469, 1257, 212],
+  ])("reports only the applied credit on €%i annual gross", (gross, initial, applied, final) => {
+    const { calculatedState: state } = calculateEmployeeForGrossMonth(
+      createEmployeeInput({ taxationYear: 2026, numberOfChildren: 4 }),
+      gross / 14,
+    );
+
+    expect(state.initialTax.year).toBe(initial);
+    expect(state.childrenDiscountAmount.year).toBe(applied);
+    expect(state.currentInsuranceDiscount).toBe(applied);
+    expect(state.finalTax.year).toBe(final);
+    expect(state.childrenDiscountAmount.month).toBeCloseTo(applied / 14, 8);
+  });
+
+  it("reports the applied credit for the salaried engineer profile", () => {
+    const { calculatedState: state } = calculateEmployeeForGrossMonth(
+      createEmployeeInput({ taxationYear: 2026, numberOfChildren: 4, insuranceProfile: "engineer" }),
+      25000 / 14,
+    );
+
+    expect(state.initialTax.year).toBeGreaterThan(0);
+    expect(state.finalTax.year).toBe(0);
+    expect(state.childrenDiscountAmount.year).toBe(state.initialTax.year);
   });
 
   it("never reports a negative tax reduction after it phases out", () => {
