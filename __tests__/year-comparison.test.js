@@ -58,6 +58,17 @@ describe("year comparison", () => {
     expect(comparison.differences.netIncome.percentage).toBeCloseTo(1.3902, 3);
   });
 
+  it("shows the applied employee credit, capped by the year's initial tax", () => {
+    const { results } = calculateYearComparison(
+      "employee",
+      { ...employee, grossIncomeMonthly: 25000 / 14, grossIncomeYearly: 25000, numberOfChildren: 4 },
+      [2025, 2026],
+    );
+
+    expect(results[1].metrics.tax.year).toBe(0);
+    expect(results[1].metrics.adjustment.year).toBe(298);
+  });
+
   it("holds a requested employee net income fixed in both years", () => {
     const comparison = calculateYearComparison(
       "employee",
