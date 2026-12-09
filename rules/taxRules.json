@@ -1499,7 +1499,6 @@
           }
         },
         "ageRelief": {
-          "maximumTaxableIncome": 20000,
           "ratesByAgeGroup": {
             "U25": [
               0,
@@ -2257,7 +2256,6 @@
           }
         },
         "ageRelief": {
-          "maximumTaxableIncome": 20000,
           "ratesByAgeGroup": {
             "U25": [
               0,

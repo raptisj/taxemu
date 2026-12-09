@@ -17,6 +17,22 @@ const input = (overrides = {}) => ({
 });
 
 describe("offer comparison", () => {
+  test.each([2026, 2027])("keeps the youth bands in the offer comparison for %i", (taxationYear) => {
+    const assumptions = input({
+      taxationYear,
+      ageGroup: "U25",
+      businessExpensesAnnual: 0,
+      prePaidNextYearTax: false,
+    });
+    const atBoundary = calculateFreelancerOffer(assumptions, 23129.24);
+    const aboveBoundary = calculateFreelancerOffer(assumptions, 23130.24);
+
+    expect(atBoundary.taxableIncome).toBeCloseTo(20000, 2);
+    expect(atBoundary.incomeTax).toBe(0);
+    expect(aboveBoundary.taxableIncome).toBeCloseTo(20001, 2);
+    expect(aboveBoundary.incomeTax).toBeCloseTo(0.26, 2);
+  });
+
   test("converts unpaid leave to a reduced effective billing period", () => {
     expect(
       getEffectiveBillableMonths(
