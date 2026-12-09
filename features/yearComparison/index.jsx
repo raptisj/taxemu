@@ -11,7 +11,7 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { useStore } from "store";
-import { getTaxRules, getTaxYearLabel, supportedTaxYears } from "../../rules";
+import { getTaxRules, supportedTaxYears } from "../../rules";
 import {
   calculateYearComparison,
   parseComparisonInput,
@@ -266,7 +266,7 @@ export const YearComparison = ({ entity }) => {
                   value={year}
                   onChange={(event) => changeYear(index, event.target.value)}
                 >
-                  {supportedTaxYears.map((option) => <option key={option} value={option}>{getTaxYearLabel(option)}</option>)}
+                  {supportedTaxYears.map((option) => <option key={option} value={option}>{option}</option>)}
                 </Select>
               </Box>
           ))}

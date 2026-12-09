@@ -15,8 +15,8 @@ forms.
 4. Run `npm test` and `npm run build`.
 
 The year selector includes all entries. Set `estimateFromYear` to an earlier
-confirmed year if some annual inputs are provisional; the selector adds
-`(εκτίμηση)` and the default remains the latest year without this flag. Explain
+confirmed year if some annual inputs are provisional. The default remains
+the latest year without this flag. Explain
 the carried-over inputs and link their sources. The application validates the
 rules when they load.
 
@@ -36,4 +36,4 @@ still requires adding an interpreter for that policy kind in
 
 The estimate does not expand the calculator to new taxpayer categories or
 special-case presumed-income relief. Recheck the carried-over inputs before
-removing the estimate label and changing the default.
+removing `estimateFromYear` and changing the default.

@@ -3,8 +3,6 @@ import {
   getBusinessRules,
   getEmployeeRules,
   getTaxRules,
-  getTaxYearEstimateNote,
-  getTaxYearLabel,
   latestTaxYear,
   supportedTaxYears,
   validateTaxRules,
@@ -44,10 +42,6 @@ describe("annual tax rules", () => {
   });
 
   it("makes 2027 opt-in and carries documented 2026 estimate inputs", () => {
-    expect(getTaxYearLabel(2026)).toBe("2026");
-    expect(getTaxYearLabel(2027)).toBe("2027 (εκτίμηση)");
-    expect(getTaxYearEstimateNote(2026)).toBeNull();
-    expect(getTaxYearEstimateNote(2027)).toMatch(/2026/);
     expect(getTaxRules(2027).estimateFromYear).toBe(2026);
     expect(getEmployeeRules(2027).insurance).toEqual(getEmployeeRules(2026).insurance);
     expect(getBusinessRules(2027).insurance).toEqual(getBusinessRules(2026).insurance);

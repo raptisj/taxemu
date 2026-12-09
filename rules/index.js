@@ -654,12 +654,3 @@ export const getTaxRules = (year) => {
 
 export const getEmployeeRules = (year) => getTaxRules(year).employee;
 export const getBusinessRules = (year) => getTaxRules(year).business;
-
-export const getTaxYearLabel = (year) =>
-  getTaxRules(year).estimateFromYear === undefined ? String(year) : `${year} (εκτίμηση)`;
-
-export const getTaxYearEstimateNote = (year) => {
-  const { estimateFromYear } = getTaxRules(year);
-  if (estimateFromYear === undefined) return null;
-  return `Εκτίμηση για το ${year}: οι ασφαλιστικές εισφορές, τα όριά τους και ο κατώτατος μισθός για το τεκμαρτό εισόδημα βασίζονται στα στοιχεία του ${estimateFromYear}.`;
-};

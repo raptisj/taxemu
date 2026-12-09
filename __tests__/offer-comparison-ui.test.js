@@ -30,16 +30,15 @@ test("two perspectives lead with take-home and keep tax settings collapsed", () 
   expect(screen.getByRole("button", { name: /Παραδοχές ατομικής επιχείρησης/ })).toHaveAttribute("aria-expanded", "false");
 });
 
-test("2027 is a selectable estimate without replacing the 2026 default", () => {
+test("2027 is selectable without replacing the 2026 default", () => {
   renderComparison();
   const year = screen.getByRole("combobox", { name: "Φορολογικό έτος" });
   expect(year).toHaveValue("2026");
-  expect(screen.getByRole("option", { name: "2027 (εκτίμηση)" })).toHaveValue("2027");
-  expect(screen.queryByText(/Εκτίμηση για το 2027/)).not.toBeInTheDocument();
+  expect(screen.getByRole("option", { name: "2027", exact: true })).toHaveValue("2027");
 
   enter(year, 2027);
   expect(year).toHaveValue("2027");
-  expect(screen.getByText(/Εκτίμηση για το 2027:.*στοιχεία του 2026/)).toBeInTheDocument();
+  expect(screen.queryByText(/Εκτίμηση για το 2027/)).not.toBeInTheDocument();
 });
 
 test("an assumed offer exposes the company-cost difference and prior-year credit", () => {
