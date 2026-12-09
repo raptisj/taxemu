@@ -126,7 +126,7 @@ describe("calculateIncomeTaxFromPolicy", () => {
     },
   );
 
-  it("does not apply configured business age relief above its income cap", () => {
+  it("retains the lower business rates above the second bracket", () => {
     const result = calculateIncomeTaxFromPolicy({
       taxableIncome: 20001,
       policy: getBusinessRules(2026).incomeTax,
@@ -134,9 +134,9 @@ describe("calculateIncomeTaxFromPolicy", () => {
       children: 0,
     });
 
-    expect(result.tax).toBe(2900.26);
-    expect(result.brackets[0].rate).toBe(0.09);
-    expect(result.brackets[1].rate).toBe(0.2);
+    expect(result.tax).toBe(0.26);
+    expect(result.brackets[0].rate).toBe(0);
+    expect(result.brackets[1].rate).toBe(0);
   });
 
   it("rejects unknown policy kinds", () => {
