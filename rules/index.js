@@ -158,6 +158,13 @@ export const validateTaxRules = (rulesByYear = taxRulesByYear) => {
       employeeRules.insurance?.monthlyContributionCap,
       `${employeeInsurancePath}.monthlyContributionCap`,
     );
+    const rateChange = employeeRules.insurance.employeeRateChange;
+    if (rateChange !== undefined) {
+      if (!Number.isInteger(rateChange.fromMonth) || rateChange.fromMonth < 2 || rateChange.fromMonth > 12) {
+        throw new Error(`${employeeInsurancePath}.employeeRateChange.fromMonth must be a month from 2 to 12`);
+      }
+      assertRate(rateChange.rate, `${employeeInsurancePath}.employeeRateChange.rate`);
+    }
     const engineer = employeeRules.insurance.engineer;
     if (engineer !== undefined) {
       const path = `${employeeInsurancePath}.engineer`;
@@ -176,6 +183,10 @@ export const validateTaxRules = (rulesByYear = taxRulesByYear) => {
         ids.add(component.id);
         assertRate(component.employeeRate, `${componentPath}.employeeRate`);
         assertRate(component.employerRate, `${componentPath}.employerRate`);
+        if (component.employeeRateAfterChange !== undefined) {
+          if (!rateChange) throw new Error(`${componentPath}.employeeRateAfterChange requires employeeRateChange`);
+          assertRate(component.employeeRateAfterChange, `${componentPath}.employeeRateAfterChange`);
+        }
         if (!Array.isArray(component.sourceUrls) || component.sourceUrls.length === 0 ||
           component.sourceUrls.some((url) => !rules.sources.some((source) => source.url === url))) {
           throw new Error(`${componentPath}.sourceUrls must reference official sources`);

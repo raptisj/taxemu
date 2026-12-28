@@ -1,4 +1,4 @@
-import { engineerEstimateNote, isEngineer } from "../../utils/employeeContributions";
+import { engineerEstimateNote, rateChangeEstimateNote, isEngineer } from "../../utils/employeeContributions";
 import { getTaxRules } from "../../rules";
 import { CALCULATOR_GENITIVE_LABELS } from "../../constants/calculators";
 import {
@@ -100,6 +100,9 @@ const buildAssumptions = (entity, input, rules) => {
       },
       { label: "Μισθοί ανά έτος", value: input.salaryMonthCount },
     ];
+    if (rules.employee.insurance.employeeRateChange) {
+      assumptions.push({ label: "Εισφορές μισθωτού 2027", value: rateChangeEstimateNote });
+    }
     if (isEngineer(input)) {
       assumptions.push(
         { label: "Ασφαλιστικό προφίλ", value: "Μισθωτός μηχανικός (πρώην ΤΣΜΕΔΕ)" },

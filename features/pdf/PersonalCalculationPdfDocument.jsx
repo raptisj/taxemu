@@ -245,7 +245,7 @@ const ContributionBreakdown = ({ breakdown, note }) => (
           <Text style={styles.currentValueCell}>{formatContributionMoney(row.employee.year)}</Text>
           <Text style={styles.currentValueCell}>{formatContributionMoney(row.employer.year)}</Text>
         </View>
-        <Text style={styles.caption}>Κανονικός μήνας: εργαζόμενος {formatContributionMoney(row.employee.ordinaryMonth)} · εργοδότης {formatContributionMoney(row.employer.ordinaryMonth)}{row.kind === "percentage" ? ` · ${(row.employeeRate * 100).toLocaleString("el-GR")}% / ${(row.employerRate * 100).toLocaleString("el-GR")}%` : " · 12 χρεώσεις ετησίως"}</Text>
+        <Text style={styles.caption}>{row.employee.ordinaryMonthAfterChange !== undefined ? "Μήνας έως 31/3" : "Κανονικός μήνας"}: εργαζόμενος {formatContributionMoney(row.employee.ordinaryMonth)}{row.employee.ordinaryMonthAfterChange !== undefined ? ` · από 1/4 ${formatContributionMoney(row.employee.ordinaryMonthAfterChange)}` : ""} · εργοδότης {formatContributionMoney(row.employer.ordinaryMonth)}{row.kind === "percentage" ? ` · ${(row.employeeRate * 100).toLocaleString("el-GR")}%${row.employeeRateAfterChange !== undefined ? ` → ${(row.employeeRateAfterChange * 100).toLocaleString("el-GR")}% από 1/4` : ""} / ${(row.employerRate * 100).toLocaleString("el-GR")}%` : " · 12 χρεώσεις ετησίως"}</Text>
       </View>
     ))}
     <View style={styles.row} wrap={false}>

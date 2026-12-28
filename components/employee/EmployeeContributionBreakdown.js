@@ -23,12 +23,13 @@ export default function EmployeeContributionBreakdown({ breakdown, taxationYear 
               <Grid key={row.id} templateColumns="1.3fr 1fr 1fr" gap={2} borderTopWidth="1px" borderColor="gray.100" py={3} fontSize="xs">
                 <Box>
                   <Text fontWeight="600">{row.label}</Text>
-                  <Text color="gray.500" mt={1}>{row.kind === "fixed" ? `${row.category}η · ${breakdown.insuredMonths} μήνες` : `${(row.employeeRate * 100).toLocaleString("el-GR")}% / ${(row.employerRate * 100).toLocaleString("el-GR")}% · βάση ${formatContributionMoney(row.base)}`}</Text>
+                  <Text color="gray.500" mt={1}>{row.kind === "fixed" ? `${row.category}η · ${breakdown.insuredMonths} μήνες` : `${(row.employeeRate * 100).toLocaleString("el-GR")}%${row.employeeRateAfterChange !== undefined ? ` → ${(row.employeeRateAfterChange * 100).toLocaleString("el-GR")}% από 1/4` : ""} / ${(row.employerRate * 100).toLocaleString("el-GR")}% · βάση ${formatContributionMoney(row.base)}`}</Text>
                 </Box>
                 {["employee", "employer"].map((payer) => (
                   <Box key={payer} textAlign="right">
                     <Text fontWeight="600">{formatContributionMoney(row[payer].year)}</Text><Text color="gray.500">/ έτος</Text>
-                    <Text mt={1}>{formatContributionMoney(row[payer].ordinaryMonth)}</Text><Text color="gray.500">/ κανονικό μήνα</Text>
+                    <Text mt={1}>{formatContributionMoney(row[payer].ordinaryMonth)}</Text><Text color="gray.500">{row[payer].ordinaryMonthAfterChange !== undefined ? "/ μήνα έως 31/3" : "/ κανονικό μήνα"}</Text>
+                    {row[payer].ordinaryMonthAfterChange !== undefined && <><Text mt={1}>{formatContributionMoney(row[payer].ordinaryMonthAfterChange)}</Text><Text color="gray.500">/ μήνα από 1/4</Text></>}
                   </Box>
                 ))}
               </Grid>

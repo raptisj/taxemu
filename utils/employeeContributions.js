@@ -13,6 +13,19 @@ export const supportsEngineer = (year) => Boolean(getEmployeeRules(year).insuran
 export const engineerUnsupportedMessage = (year) =>
   `Δεν υπάρχουν διαθέσιμοι κανόνες για το προφίλ μισθωτού μηχανικού για το ${year}.`;
 
+// Salary equivalents are annual amounts, not extra calendar months. For a
+// full-year estimate, regular months before the change use the original rate;
+// the extra salary equivalents (gifts/leave allowance or bonus) are assumed
+// paid in the later period. No extra salaries are added.
+export const employeeRatePeriods = (insurance, salaries) => {
+  const change = insurance.employeeRateChange;
+  if (!change) return null;
+  const before = change.fromMonth - 1;
+  return { before, after: Number(salaries) - before };
+};
+
+export const rateChangeEstimateNote = "Από 1/4/2027 μειώνεται κατά 0,5 ποσοστιαία μονάδα η εισφορά εργαζομένου. Οι επιπλέον μισθολογικές ισοδυναμίες (δώρα, επίδομα αδείας ή bonus) θεωρείται ότι καταβάλλονται από τον Απρίλιο και μετά. Τα μηνιαία ποσά είναι μέσοι όροι ανά μισθό.";
+
 export const moneyToCents = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 const toMills = (value) => Math.round(value * 1000);
 const sumAmounts = (rows, payer, period) =>
@@ -55,11 +68,18 @@ export const calculateEngineerContributions = (details, grossMonth) => {
   const supplementaryFund = details.supplementaryFund ?? "efka";
   const fixedMonths = grossMonth > 0 ? rules.insuredMonths : 0;
   const fixedPair = (monthly) => ({ ordinaryMonth: monthly, year: moneyToCents(monthly * fixedMonths) });
+  const periods = employeeRatePeriods(insurance, salaries);
   const rows = rules.components.map((component) => ({
     ...component,
     kind: "percentage",
     base,
-    employee: { ordinaryMonth: toMills(base * component.employeeRate) / 1000, year: moneyToCents(base * salaries * component.employeeRate) },
+    employee: {
+      ordinaryMonth: toMills(base * component.employeeRate) / 1000,
+      ...(component.employeeRateAfterChange !== undefined ? { ordinaryMonthAfterChange: toMills(base * component.employeeRateAfterChange) / 1000 } : {}),
+      year: moneyToCents(base * (periods && component.employeeRateAfterChange !== undefined
+        ? periods.before * component.employeeRate + periods.after * component.employeeRateAfterChange
+        : salaries * component.employeeRate)),
+    },
     employer: { ordinaryMonth: toMills(base * component.employerRate) / 1000, year: moneyToCents(base * salaries * component.employerRate) },
   }));
   const supplementary = grossMonth > 0 ? rules.supplementaryMonthlyAmounts[supplementaryCategory - 1] : 0;
@@ -78,7 +98,7 @@ export const calculateEngineerContributions = (details, grossMonth) => {
     supplementaryCategory, lumpSumCategory, supplementaryFund,
     insuredMonths: rules.insuredMonths, salaryMonthCount: salaries,
     rows,
-    employee: { ordinaryMonth: sumAmounts(rows, "employee", "ordinaryMonth"), year: moneyToCents(sumAmounts(rows, "employee", "year")) },
+    employee: { ordinaryMonth: sumAmounts(rows, "employee", "ordinaryMonth"), ...(periods ? { ordinaryMonthAfterChange: rows.reduce((sum, row) => sum + toMills(row.employee.ordinaryMonthAfterChange ?? row.employee.ordinaryMonth), 0) / 1000 } : {}), year: moneyToCents(sumAmounts(rows, "employee", "year")) },
     employer: { ordinaryMonth: sumAmounts(rows, "employer", "ordinaryMonth"), year: moneyToCents(sumAmounts(rows, "employer", "year")) },
   };
 };

@@ -129,3 +129,31 @@ describe("calculateEmployeeForGrossMonth", () => {
     },
   );
 });
+
+describe("2027 mid-year employee contribution rate", () => {
+  test.each([12, 14, 14.5])("applies both rates with %s annual salaries", (salaryMonthCount) => {
+    const result = calculateEmployeeForGrossMonth(createEmployeeInput({ taxationYear: 2027, salaryMonthCount }), 2000);
+    const state = result.calculatedState;
+    const expected = 3 * 267.4 + (salaryMonthCount - 3) * 257.4;
+    expect(state.insurance.year).toBeCloseTo(expected, 2);
+    expect(state.insurance.month * salaryMonthCount).toBeCloseTo(expected, 6);
+    expect(state.taxableIncome.year).toBeCloseTo(2000 * salaryMonthCount - expected, 2);
+    expect(state.employerObligations.year).toBe(436 * salaryMonthCount);
+    expect(state.monthlyAmountsAreAverages).toBe(true);
+    expect(result.finalIncomeYearly).toBeCloseTo(2000 * salaryMonthCount - expected - state.finalTax.year, 0);
+  });
+  test("keeps the existing contribution ceiling in the split calculation", () => {
+    const state = calculateEmployeeForGrossMonth(createEmployeeInput({ taxationYear: 2027 }), 10000).calculatedState;
+    expect(state.insurance.year).toBeCloseTo(7761.94 * (3 * .1337 + 11 * .1287), 2);
+  });
+  test("reduces only the engineer's other contributions, not fixed categories or employer rates", () => {
+    const input = createEmployeeInput({ taxationYear: 2027, insuranceProfile: "engineer" });
+    const newResult = calculateEmployeeForGrossMonth(input, 2000).calculatedState;
+    const previous = calculateEmployeeForGrossMonth({ ...input, taxationYear: 2026 }, 2000).calculatedState;
+    expect(newResult.insurance.year).toBeCloseTo(previous.insurance.year - 110, 2);
+    expect(newResult.employerObligations.year).toBe(previous.employerObligations.year);
+    expect(newResult.contributionBreakdown.rows.find(({ id }) => id === "other").employee).toEqual({
+      ordinaryMonth: 33, ordinaryMonthAfterChange: 23, year: 352,
+    });
+  });
+});
