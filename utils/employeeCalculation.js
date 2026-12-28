@@ -7,7 +7,7 @@ import {
   roundMoney,
   toFixedNumber,
 } from "./employee";
-import { calculateEngineerContributions, isEngineer, moneyToCents, validateEmployeeInsuranceInput } from "./employeeContributions";
+import { calculateEngineerContributions, employeeRatePeriods, isEngineer, moneyToCents, validateEmployeeInsuranceInput } from "./employeeContributions";
 import { calculateIncomeTaxFromPolicy } from "./taxPolicy";
 
 export const calculateEmployeeForGrossMonth = (
@@ -30,19 +30,24 @@ export const calculateEmployeeForGrossMonth = (
     currentGrossMonth,
     rules.insurance.monthlyContributionCap,
   );
+  const periods = employeeRatePeriods(rules.insurance, salaryMonthCount);
+  const annualEmployeeInsurance = periods
+    ? moneyToCents(contributionBase * (periods.before * rules.insurance.employeeRate + periods.after * rules.insurance.employeeRateChange.rate))
+    : null;
   const insuranceMonthly = engineer
     ? contributionBreakdown.employee.year / salaryMonthCount
-    : roundMoney(contributionBase * rules.insurance.employeeRate);
+    : periods ? annualEmployeeInsurance / salaryMonthCount
+      : roundMoney(contributionBase * rules.insurance.employeeRate);
   const employerMonthlyDues = engineer
     ? contributionBreakdown.employer.year / salaryMonthCount
     : roundMoney(contributionBase * rules.insurance.employerRate);
-  const employeeAnnualDues = engineer ? contributionBreakdown.employee.year : insuranceMonthly * salaryMonthCount;
+  const employeeAnnualDues = engineer ? contributionBreakdown.employee.year : annualEmployeeInsurance ?? insuranceMonthly * salaryMonthCount;
   const employerAnnualDues = engineer ? contributionBreakdown.employer.year : employerMonthlyDues * salaryMonthCount;
-  const sumToBeTaxed = engineer
+  const sumToBeTaxed = engineer || periods
     ? Math.max(0, moneyToCents(currentGrossMonth * salaryMonthCount - employeeAnnualDues))
     : (currentGrossMonth - insuranceMonthly) * salaryMonthCount;
   const grossAfterInsuranceMonthly = currentGrossMonth - insuranceMonthly;
-  const grossAfterInsuranceYearly = engineer ? sumToBeTaxed : ceilMoney(grossAfterInsuranceMonthly * salaryMonthCount);
+  const grossAfterInsuranceYearly = engineer || periods ? sumToBeTaxed : ceilMoney(grossAfterInsuranceMonthly * salaryMonthCount);
   const taxableSum = applyReturnBaseInland(
     sumToBeTaxed,
     discountOptions.returnBaseInland,
@@ -103,7 +108,7 @@ export const calculateEmployeeForGrossMonth = (
     finalIncomeYearly,
     calculatedState: {
       contributionBreakdown,
-      monthlyAmountsAreAverages: engineer,
+      monthlyAmountsAreAverages: engineer || Boolean(periods),
       initialTax: {
         month: initialTaxYear / salaryMonthCount,
         year: initialTaxYear,
@@ -135,7 +140,7 @@ export const calculateEmployeeForGrossMonth = (
         year: appliedDiscount,
       },
       taxableIncome: {
-        month: engineer ? taxableSum / salaryMonthCount : ceilMoney(taxableSum / salaryMonthCount),
+        month: engineer || periods ? taxableSum / salaryMonthCount : ceilMoney(taxableSum / salaryMonthCount),
         year: taxableSum,
       },
       taxAfterDiscount,

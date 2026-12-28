@@ -24,7 +24,7 @@ import { ChevronDownIcon } from "@chakra-ui/icons";
 import { useEmployeeActions, useCalculateEmployee } from "hooks";
 import { getTaxRules, supportedTaxYears } from "../../rules";
 import EmployeeInsuranceFields from "./EmployeeInsuranceFields";
-import { isEngineer } from "../../utils/employeeContributions";
+import { isEngineer, rateChangeEstimateNote } from "../../utils/employeeContributions";
 import { inlineLinkStyles } from "../../styles/inlineLink";
 import { CALCULATOR_LABELS } from "../../constants/calculators";
 
@@ -144,7 +144,16 @@ const EmployeeForm = ({ showCalculatorType = true }) => {
           </GridItem>
         </Grid>
 
-        {isEngineer(userDetails) && <Text fontSize="xs" color="gray.500" mt={3}>Το μηνιαίο καθαρό ποσό είναι μέσος όρος ανά μισθολογική ισοδυναμία, όχι η καθαρή αμοιβή κανονικού μήνα.</Text>}
+        {isEngineer(userDetails) && !rules.employee.insurance.employeeRateChange && <Text fontSize="xs" color="gray.500" mt={3}>Το μηνιαίο καθαρό ποσό είναι μέσος όρος ανά μισθολογική ισοδυναμία, όχι η καθαρή αμοιβή κανονικού μήνα.</Text>}
+
+        {rules.employee.insurance.employeeRateChange && (
+          <Box mt={3} p={3} bg="purple.50" borderRadius="md">
+            <Text fontSize="xs" fontWeight="600" color="purple.800">
+              {isEngineer(userDetails) ? "Μείωση εισφοράς εργαζομένου από 1/4/2027" : "Εισφορές εργαζομένου: 13,37% έως 31/3 · 12,87% από 1/4"}
+            </Text>
+            <Text fontSize="xs" color="gray.600" mt={1}>{rateChangeEstimateNote}</Text>
+          </Box>
+        )}
 
         <Text my={4} textAlign="center" color="blackAlpha.300">
           Ή

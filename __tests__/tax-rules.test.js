@@ -43,7 +43,16 @@ describe("annual tax rules", () => {
 
   it("makes 2027 opt-in and carries documented 2026 estimate inputs", () => {
     expect(getTaxRules(2027).estimateFromYear).toBe(2026);
-    expect(getEmployeeRules(2027).insurance).toEqual(getEmployeeRules(2026).insurance);
+    const insurance2027 = getEmployeeRules(2027).insurance;
+    expect(insurance2027).toMatchObject({
+      employeeRate: 0.1337, employeeRateChange: { fromMonth: 4, rate: 0.1287 },
+      employerRate: 0.2179, monthlyContributionCap: 7761.94,
+    });
+    expect(insurance2027.engineer.components.find(({ id }) => id === "other")).toMatchObject({
+      employeeRate: 0.0165, employeeRateAfterChange: 0.0115, employerRate: 0.0141,
+    });
+    expect(insurance2027.engineer.supplementaryMonthlyAmounts).toEqual(getEmployeeRules(2026).insurance.engineer.supplementaryMonthlyAmounts);
+    expect(insurance2027.engineer.lumpSumMonthlyAmounts).toEqual(getEmployeeRules(2026).insurance.engineer.lumpSumMonthlyAmounts);
     expect(getBusinessRules(2027).insurance).toEqual(getBusinessRules(2026).insurance);
     expect(getBusinessRules(2027).minimumPresumedIncome.monthlyMinimumSalary).toBe(920);
   });
